@@ -13,12 +13,12 @@ from ..andreas_talon.analyze_phrase.analyze_phrase import analyze_phrase
 ctx = Context()
 
 mod = Module()
-mod.tag("tag_metroid", "Playing Talon Adventure Game - Metroid-like")
+mod.tag("tame_game", "Playing Talon Adventure Metroid Experience (TAME)")
 
 
-class TalonAdventureGameMetroid:
+class TalonAdventureMetroidExperience:
     def __init__(self):
-        self.tag_playing = False
+        self.tame_playing = False
         self.expected_phrases: set[str] = set()
         self.expected_app: ui.App = None
         self.expected_title: str = ""
@@ -30,7 +30,7 @@ class TalonAdventureGameMetroid:
         self.handle_post_phrase: Phrase = None
 
     def show_game(self):
-        tag.tag_playing = True
+        tame.tame_playing = True
 
         self.continue_game()
         # edit_sandbox_file()
@@ -41,7 +41,7 @@ class TalonAdventureGameMetroid:
         self.expected_title = ""
 
     def deactivate(self):
-        self.tag_playing = False
+        self.tame_playing = False
         self.clear_expected_phrases()
         self.state_index = 0
         actions.user.draft_hide()
@@ -55,32 +55,32 @@ class TalonAdventureGameMetroid:
         if callable(victory_callback):
             victory_callback(self)
 
-        tag.state_index += 1
-        print(f"New state index: {tag.state_index}")
-        tag.handle_post_phrase = None
+        tame.state_index += 1
+        print(f"New state index: {tame.state_index}")
+        tame.handle_post_phrase = None
 
-        # if tag.victory_sleep_time:
-        #     actions.sleep(tag.victory_sleep_time)
+        # if tame.victory_sleep_time:
+        #     actions.sleep(tame.victory_sleep_time)
 
         self.continue_game()
 
     def continue_game(self):
         # TODO: do import based on where at in game
         # (added import here to prevent cyclic dependency when put tutorials in separate files)
-        from .tag_metroid_tutorial import start_tutorial
+        from .tame_tutorial import start_tutorial
 
         start_tutorial(self)
 
 
-tag = TalonAdventureGameMetroid()
-# app.register("ready", tag.setup)
+tame = TalonAdventureMetroidExperience()
+# app.register("ready", tame.setup)
 
 
 def pre_phrase(phrase: Phrase):
     if not phrase["phrase"]:
         return
 
-    print(f"TAG Metroid phrase: {' '.join(phrase['phrase'])}")
+    print(f"TAME phrase: {' '.join(phrase['phrase'])}")
 
     if "parsed" in phrase:
         # Get an analyzed phrase
@@ -89,10 +89,10 @@ def pre_phrase(phrase: Phrase):
         print(f"Command count: {len(commands)}")
 
     # Necessary, otherwise can never stop if expecting a phrase
-    if " ".join(phrase["phrase"]) == "tag stop":
+    if " ".join(phrase["phrase"]) == "tame stop":
         return
 
-    if tag.expected_phrases:
+    if tame.expected_phrases:
         handle_expected_phrase(phrase)
         return
 
@@ -105,9 +105,9 @@ def pre_phrase(phrase: Phrase):
 
 
 def post_phrase(phrase: Phrase):
-    if phrase == tag.handle_post_phrase:
-        tag.set_next_step()
-        tag.game_state.pop("victory_callback", None)
+    if phrase == tame.handle_post_phrase:
+        tame.set_next_step()
+        tame.game_state.pop("victory_callback", None)
 
 
 def handle_expected_phrase(phrase: Phrase):
@@ -119,31 +119,31 @@ def handle_expected_phrase(phrase: Phrase):
         words = list(words)
 
     active_app = ui.active_app()
-    app_matches = active_app == tag.expected_app if tag.expected_app else True
+    app_matches = active_app == tame.expected_app if tame.expected_app else True
     title_matches = (
-        active_app.active_window.title == tag.expected_title
-        if tag.expected_title
+        active_app.active_window.title == tame.expected_title
+        if tame.expected_title
         else True
     )
 
     words_text = " ".join(words)
-    words_match = words_text in tag.expected_phrases
+    words_match = words_text in tame.expected_phrases
 
     if words_match and app_matches and title_matches:
         # TODO: may have an action to do, such as when play Talon alphabet game
 
-        tag.clear_expected_phrases()
-        # tag.set_next_step()
-        tag.handle_post_phrase = phrase
+        tame.clear_expected_phrases()
+        # tame.set_next_step()
+        tame.handle_post_phrase = phrase
         return
 
     cancel_entire_phrase(phrase)
     if words_match:
-        error_message = f'TAG Metroid:\nIgnoring "{words_text}"\n(wrong window has focus...switching focus)'
-    elif len(tag.expected_phrases) == 1:
-        error_message = f'TAG Metroid:\nIgnoring "{words_text}"\n(expected "{next(iter(tag.expected_phrases))}")'
+        error_message = f'TAME:\nIgnoring "{words_text}"\n(wrong window has focus...switching focus)'
+    elif len(tame.expected_phrases) == 1:
+        error_message = f'TAME:\nIgnoring "{words_text}"\n(expected "{next(iter(tame.expected_phrases))}")'
     else:
-        error_message = f'TAG Metroid:\nIgnoring "{words_text}"\n(expected one of {str(list(tag.expected_phrases)).removeprefix("[").removesuffix("]")})'
+        error_message = f'TAME:\nIgnoring "{words_text}"\n(expected one of {str(list(tame.expected_phrases)).removeprefix("[").removesuffix("]")})'
 
     print(error_message)
     app.notify(error_message)
@@ -151,8 +151,8 @@ def handle_expected_phrase(phrase: Phrase):
     if words_match:
         # Find window in app that matches the title
         window = next(
-            (a for a in tag.expected_app.windows() if a.title == tag.expected_title),
-            tag.expected_app.active_window,
+            (a for a in tame.expected_app.windows() if a.title == tame.expected_title),
+            tame.expected_app.active_window,
         )
 
         # Change focus to expected app (might still be wrong window, but not sure if need better logic)
@@ -168,17 +168,17 @@ def cancel_entire_phrase(phrase: Phrase):
 
 @mod.action_class
 class Actions:
-    def tag_metroid_play():
-        """Plays Talon Adventure Game (TAG) - Metroid-like"""
-        ctx.tags = ["user.tag_metroid"]
-        tag.deactivate()
-        tag.setup()
-        tag.show_game()
+    def tame_play():
+        """Plays Talon Adventure Metroid Experience (TAME)"""
+        ctx.tags = ["user.tame_game"]
+        tame.deactivate()
+        tame.setup()
+        tame.show_game()
 
-    def tag_metroid_stop():
-        """Stops Talon Adventure Game (TAG) - Metroid-like"""
+    def tame_stop():
+        """Stops Talon Adventure Metroid Experience (TAME)"""
         speech_system.unregister("pre:phrase", pre_phrase)
         speech_system.unregister("post:phrase", post_phrase)
-        tag.deactivate()
-        tag.game_state.clear()
+        tame.deactivate()
+        tame.game_state.clear()
         ctx.tags = []

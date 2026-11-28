@@ -11,15 +11,15 @@ from talon import (
     ui,  # type: ignore
 )
 
-from .talon_adventure_game_metroid import TalonAdventureGameMetroid
+from .tame import TalonAdventureMetroidExperience
 
 
 # Don't cache since dynamic based on settings changing
-def get_tutorial_phrase(tag: TalonAdventureGameMetroid):
+def get_tutorial_phrase(tame: TalonAdventureMetroidExperience):
     tutorial_phrases = [
         # (
         #     {"continue"},
-        #     "Welcome to Talon Adventure Game (TAG) - Metroid-like\nƸ̵̡Ӝ̵̨̄Ʒ→ Say <continue> to continue",
+        #     "Welcome to Talon Adventure Metroid Experience (TAME)\nƸ̵̡Ӝ̵̨̄Ʒ→ Say <continue> to continue",
         # ),
         # (
         #     {"help alphabet"},
@@ -31,16 +31,17 @@ def get_tutorial_phrase(tag: TalonAdventureGameMetroid):
         # ),
         (
             {"continue"},
-            "Let's play a game! We'll spell each word, remove it, and for each letter in the word,\ngo to the next word. Repeat until we run out of words.\nThis will help you practice the Talon alphabet.\nƸ̵̡Ӝ̵̨̄Ʒ→ Say <continue> to continue",
+            "Let's play a game!\nWe'll spell each word using your Talon alphabet. Repeat until we run out of words.\nSay <help alphabet> at any point to see the alphabet.\nƸ̵̡Ӝ̵̨̄Ʒ→ Say <continue> to continue",
         ),
-        lambda: tutorial_alpha_start(tag),
+        lambda: continue_alpha_game(tame),
         (
             {"continue"},
-            "This concludes the tutorial...but the game continues\nWhen you want to stop playing, say <tag stop>\nƸ̵̡Ӝ̵̨̄Ʒ→ Say <continue> to continue",
+            "This concludes the tutorial...but the game continues\nWhen you want to stop playing, say <tame stop>\nƸ̵̡Ӝ̵̨̄Ʒ→ Say <continue> to continue",
         ),
     ]
 
-    index = tag.state_index
+    index = tame.state_index
+    print(f"Index: {index}")
     if index >= len(tutorial_phrases):
         return None
 
@@ -50,7 +51,7 @@ def get_tutorial_phrase(tag: TalonAdventureGameMetroid):
 
     return tutorial_phrase
 
-    # Create a menu of different tutorials and add command tag tutorial to allow going through a tutorial
+    # Create a menu of different tutorials and add command TAME tutorial to allow going through a tutorial
     # TODO: include these in another tutorial about customizing Talon
     # (
     #     {"customize alphabet"},
@@ -62,69 +63,78 @@ def get_tutorial_phrase(tag: TalonAdventureGameMetroid):
     # ),
 
 
-def tutorial_alpha_start(tag: TalonAdventureGameMetroid):
-    tutorial_alpha = tag.game_state["tutorial_alpha"]
-    return (
-        {f"say {word}": True for word in tutorial_alpha}.keys(),
-        f"Word list:\n{' '.join(tutorial_alpha)}\nƸ̵̡Ӝ̵̨̄Ʒ→ Say <say `word`> for one of the above words\n(such as <say {next(iter(tutorial_alpha))}> to start playing)",
-        set_initial_alpha_word,
-    )
+# def tutorial_alpha_start(tame: TalonAdventureMetroidExperience):
+#     tutorial_alpha = tame.game_state["tutorial_alpha"]
+#     print(tutorial_alpha)
+#     return ({"air bat"}, "Say <air bat> to continue")
+# return (
+#     {f"say {word}": True for word in tutorial_alpha}.keys(),
+#     f"Word list:\n{' '.join(tutorial_alpha)}\nƸ̵̡Ӝ̵̨̄Ʒ→ Say <say `word`> for one of the above words\n(such as <say {next(iter(tutorial_alpha))}> to start playing)",
+#     set_initial_alpha_word,
+# )
 
 
-def set_initial_alpha_word(tag: TalonAdventureGameMetroid):
-    # Get second word (first word is "say")
-    tag.game_state["tutorial_alpha_word"] = tag.handle_post_phrase["phrase"][1]
-    print(f"Set initial alpha word to {tag.game_state['tutorial_alpha_word']}")
+# def set_initial_alpha_word(tame: TalonAdventureMetroidExperience):
+#     # Get second word (first word is "say")
+#     tame.game_state["tutorial_alpha_word"] = tame.handle_post_phrase["phrase"][1]
+#     print(f"Set initial alpha word to {tame.game_state['tutorial_alpha_word']}")
 
 
-def continue_alpha_game(tag: TalonAdventureGameMetroid):
-    tutorial_alpha = tag.game_state["tutorial_alpha"]
-    current_word = tag.game_state["tutorial_alpha_word"]
+def continue_alpha_game(tame: TalonAdventureMetroidExperience):
+    tutorial_alpha = tame.game_state["tutorial_alpha"]
+    # current_word = tame.game_state["tutorial_alpha_word"]
+    current_word = tutorial_alpha[0]
     print(f"Continue alpha game with current word: {current_word}")
 
     letters = {value: key for key, value in registry.lists["user.letter"][0].items()}
     expected_phrase = " ".join([letters[c] for c in current_word])
 
-    tag.expected_phrases = {expected_phrase}
-    tutorial_text = f"Word list:\n{' '.join(tutorial_alpha)}\nƸ̵̡Ӝ̵̨̄Ʒ→ Say <{expected_phrase}> to spell the current word: {current_word})\nƸ̵̡Ӝ̵̨̄Ʒ→ Say <{expected_phrase}> to spell the current word: {current_word})\nƸ̵̡Ӝ̵̨̄Ʒ→ Say <{expected_phrase}> to spell the current word: {current_word})"
-    show_tag_tutorial(tag, tutorial_text)
+    tame.expected_phrases = {expected_phrase}
+    tutorial_text = (
+        f"Ƹ̵̡Ӝ̵̨̄Ʒ→ Say <{expected_phrase}> to spell the current word: {current_word})"
+    )
+    show_tame_tutorial(tame, tutorial_text)
 
-    # TODO: wait for draft widow to be active (seems to be selecting wrong field sometimes)
-    actions.sleep(1.0)
-    # TODO: calculate anchor based on current_word and tutorial_text
-    anchor = "a"
-    actions.user.draft_select(anchor)
+    # # TODO: wait for draft widow to be active (seems to be selecting wrong field sometimes)
+    # actions.sleep(1.0)
+    # # TODO: calculate anchor based on current_word and tutorial_text
+    # anchor = "a"
+    # actions.user.draft_select(anchor)
+    return ""
 
 
-def start_tutorial(tag: TalonAdventureGameMetroid):
-    print(f"In start_tutorial: {tag.game_state=}")
-    if "tutorial_alpha" not in tag.game_state:
-        tag.game_state["tutorial_alpha"] = minimum_word_span()
+def start_tutorial(tame: TalonAdventureMetroidExperience):
+    print(f"In start_tutorial: {tame.game_state=}")
+    if "tutorial_alpha" not in tame.game_state:
+        tame.game_state["tutorial_alpha"] = minimum_word_span()
 
-    if "tutorial_alpha_word" in tag.game_state:
-        continue_alpha_game(tag)
+    if "tutorial_alpha_word" in tame.game_state:
+        continue_alpha_game(tame)
         return
 
-    tutorial_phrase = get_tutorial_phrase(tag)
+    tutorial_phrase = get_tutorial_phrase(tame)
+
+    if tutorial_phrase == "":
+        return
 
     if not tutorial_phrase:
         actions.user.draft_hide()
         app.notify(
-            "Thank you for playing Talon Adventure Game",
+            "Thank you for playing Talon Adventure Metroid Experience (TAME)",
             "...now the real adventure begins",
         )
         return
 
-    tag.expected_phrases = tutorial_phrase[0]
+    tame.expected_phrases = tutorial_phrase[0]
     tutorial_text = tutorial_phrase[1]
     if len(tutorial_phrase) >= 3:
-        tag.game_state["victory_callback"] = tutorial_phrase[2]
-    # tag.victory_sleep_time = tutorial_phrase[2] if len(tutorial_phrase) >= 3 else 0
+        tame.game_state["victory_callback"] = tutorial_phrase[2]
+    # tame.victory_sleep_time = tutorial_phrase[2] if len(tutorial_phrase) >= 3 else 0
 
-    show_tag_tutorial(tag, tutorial_text)
+    show_tame_tutorial(tame, tutorial_text)
 
 
-def show_tag_tutorial(tag: TalonAdventureGameMetroid, tutorial_text: str):
+def show_tame_tutorial(tame: TalonAdventureMetroidExperience, tutorial_text: str):
     # Actions of "draft show large"
     # actions.user.draft_hide()
     # Added since was getting issues with text not displaying (due to error in logs)
@@ -134,8 +144,8 @@ def show_tag_tutorial(tag: TalonAdventureGameMetroid, tutorial_text: str):
     actions.user.draft_show(tutorial_text)
     # Show done last (which differs from docs) so doesn't have weird graphical glitches when resizing
     actions.sleep(0.3)  # Sleep so context catches up
-    tag.expected_app = actions.user.get_running_app("Talon")
-    tag.expected_title = "Talon Draft"
+    tame.expected_app = actions.user.get_running_app("Talon")
+    tame.expected_title = "Talon Draft"
 
 
 def edit_sandbox_file():
@@ -159,7 +169,7 @@ def edit_sandbox_file():
     # Added additional sleep just in case
     actions.sleep(1)
     actions.edit.select_all()
-    actions.user.paste("Welcome to Talon Adventure Game - Metroid-like")
+    actions.user.paste("Welcome to Talon Adventure Metroid Experience (TAME)")
 
 
 TALON_DEFAULT_ALPHABET = {
@@ -173,7 +183,7 @@ TALON_DEFAULT_ALPHABET = {
     "h": "harp",
     "i": "sit",
     "j": "jury",
-    "k": "crunch",
+    "k": "krunch",  # Use 'k' for krunch to ensure have chance to say "k" in user's alphabet
     "l": "look",
     "m": "made",
     "n": "near",
