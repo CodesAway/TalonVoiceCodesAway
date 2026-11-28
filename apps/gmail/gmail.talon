@@ -7,3 +7,4 @@ settings():
 this (trash | delete): key(#)
 this archive: key(e)
 draft (trash | delete): key(ctrl-shift-d)
+this (sleep | snooze): key(b)
